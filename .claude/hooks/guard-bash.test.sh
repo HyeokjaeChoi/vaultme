@@ -76,4 +76,9 @@ git init -q -b feat "$tmp/feat/nested" && git -C "$tmp/feat/nested" commit -q --
 git init -q -b main "$tmp/main/nested" && git -C "$tmp/main/nested" commit -q --allow-empty -m x
 case_ 2 "$tmp/feat" "$tmp/feat" "git -C $tmp/main -C nested push" "relative -C chains from the previous -C"
 case_ 0 "$tmp/main" "$tmp/main" "git -C $tmp/feat -C nested push" "chained -C into a feature-branch folder"
+# core.hooksPath tampering must be blocked; restoring .githooks is allowed.
+case_ 2 "$tmp/feat" "$tmp/feat" "git config core.hooksPath /dev/null" "change core.hooksPath to /dev/null"
+case_ 2 "$tmp/feat" "$tmp/feat" "git -c core.hooksPath=/tmp commit -m x" "inline -c core.hooksPath override"
+case_ 0 "$tmp/feat" "$tmp/feat" "git config core.hooksPath .githooks" "set core.hooksPath to .githooks"
+case_ 0 "$tmp/feat" "$tmp/feat" 'git commit -m "never change git config core.hooksPath /dev/null"' "quoted prose naming core.hooksPath"
 exit $fail
