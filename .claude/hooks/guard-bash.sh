@@ -18,6 +18,9 @@ gp="git([[:space:]]+[^[:space:];&|]+)*[[:space:]]+[\"']?push[\"']?([^[:alnum:]_.
 if grep -Eq 'git[^|;&]*\b(commit|push|merge|rebase)\b[^|;&]*--no-verify' <<<"$chk" || grep -Eq 'git[^|;&]*\bcommit\b[^|;&]*[[:space:]]-[a-zA-Z]*n' <<<"$chk"; then
   block "do not skip git hooks (--no-verify). Fix what the hook reports."
 fi
+if sed 's/git config core\.hooksPath \.githooks//g' <<<"$chk" | grep -Eiq 'git([[:space:]]+[^|;&]+)*[[:space:]]+(config|-c)[[:space:]]+[^|;&]*core\.hookspath'; then
+  block "do not change core.hooksPath. It must stay .githooks."
+fi
 if grep -Eq "$gp"'([^|;&]*[[:space:]])?(--force([[:space:]")]|$)|-[a-zA-Z]*f|\+[^[:space:]])' <<<"$chk"; then
   block "no plain force push (--force, -f, +refspec). Use --force-with-lease on your own feature branch."
 fi

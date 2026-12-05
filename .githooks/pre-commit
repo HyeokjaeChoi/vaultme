@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Repo rules on the tree, then ESLint --fix and Prettier on staged files only (lint-staged in package.json).
+# Delegates to scripts/gate.sh so Git hooks and agent hooks share one gate definition.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
-"$ROOT/scripts/check-repo-rules.sh"
-if [ -f "$ROOT/package.json" ]; then
-  (cd "$ROOT" && pnpm exec lint-staged --quiet)
-fi
+exec "$ROOT/scripts/gate.sh" fast
