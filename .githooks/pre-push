@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Run the real checks before code reaches review. Docs-only pushes skip the slow part.
+# Run the real checks via scripts/gate.sh before code reaches review. Docs-only pushes skip the slow part.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
-"$ROOT/scripts/check-repo-rules.sh"
 base="$(git merge-base HEAD origin/main 2>/dev/null || echo "")"
 if [ ! -f "$ROOT/package.json" ]; then
+  "$ROOT/scripts/gate.sh" rules
   echo "pre-push: no package.json yet, skipping typecheck lint test" >&2
 elif [ -z "$base" ] || [ -n "$(git diff --name-only "$base"..HEAD -- . ':!*.md' ':!docs/')" ]; then
-  echo "pre-push: code changed, running typecheck lint test" >&2
-  (cd "$ROOT" && pnpm exec prettier --check . && pnpm turbo run typecheck lint test)
+  echo "pre-push: code changed, running scripts/gate.sh full" >&2
+  exec "$ROOT/scripts/gate.sh" full
+else
+  exec "$ROOT/scripts/gate.sh" rules
 fi
