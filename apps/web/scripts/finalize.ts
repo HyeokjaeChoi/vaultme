@@ -35,7 +35,7 @@ export function analyticsToken(env: Record<string, string | undefined> = process
 
 /** The beacon tag (Cloudflare manual setup). Added to the built HTML here, not in a route, so no screen code changes; an external script needs no CSP hash. */
 export function beaconTag(token: string): string {
-  return `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`
+  return `<script defer fetchpriority="low" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script>`
 }
 
 export interface HeaderOptions {
@@ -63,18 +63,18 @@ const jsLiteral = (v: unknown) =>
   JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
 
 /** The code of `preloadScript`, without the tag. */
-export function preloadCode(files: string[]): string {
-  return `(function(){var h;try{h=decodeURIComponent(location.hash.slice(1)).trim()}catch(e){return}if(!/^0x[0-9a-fA-F]{64}$/.test(h))return;for(var f of ${jsLiteral(files)}){var l=document.createElement('link');l.rel='modulepreload';l.href=f;document.head.append(l)}})()`
+export function preloadCode(files: string[], hexLen = 64): string {
+  return `(function(){var h;try{h=decodeURIComponent(location.hash.slice(1)).trim()}catch(e){return}if(!/^0x[0-9a-fA-F]{${String(hexLen)}}$/.test(h))return;for(var f of ${jsLiteral(files)}){var l=document.createElement('link');l.rel='modulepreload';l.href=f;document.head.append(l)}})()`
 }
 
 /**
- * An inline script for the /tx pages: a link with a valid hash (the same test as BOOT_SCRIPT in routes/tx.tsx) starts loading the
+ * An inline script for the /tx and /address pages: a link with a valid hash (64 hex on /tx, 40 hex on /address) starts loading the
  * lazy chunks while the page boots. Without it the first read waits for the page's own JS, then for these chunks, one after the
  * other (#504). The fragment never reaches the server, so only the browser can decide this; a page without a hash loads nothing
  * more, which keeps the JS budget of the shell (ADR-0042). The chunk imports its own dependencies (modulepreload follows them).
  */
-export function preloadScript(files: string[]): string {
-  return `<script>${preloadCode(files)}</script>`
+export function preloadScript(files: string[], hexLen = 64): string {
+  return `<script>${preloadCode(files, hexLen)}</script>`
 }
 
 export function fillHeaders(template: string, { scriptHashes, apiOrigin, noindex }: HeaderOptions): string {
@@ -127,18 +127,30 @@ export function finalize(dir: string, env: Record<string, string | undefined> = 
   // The SPA shell has no page content. Once the landing page is prerendered at `/`, index.html is that page: keep it.
   const index = join(dir, 'index.html')
   if (existsSync(index) && !/<main[\s>]/.test(readFileSync(index, 'utf8'))) rmSync(index)
-  // The lazy `client` chunk (the API client and, through it, what a read needs) is preloaded on /tx for a valid hash (#504).
+  // The lazy `client` chunk (the API client and, through it, what a read needs) is preloaded on /tx (64-hex hash, #504)
+  // and /address (40-hex address) when assets exist, plus preconnect to the API origin on hydrated routes.
   const tx = ['tx.html', 'en/tx.html'].filter((f) => existsSync(join(dir, f)))
-  if (tx.length > 0) {
-    const chunks = readdirSync(join(dir, 'assets')).filter((f) => /^client-.+\.js$/.test(f))
-    if (chunks.length !== 1) throw new Error(`expected one client chunk in assets, found ${String(chunks.length)}`)
-    const script = preloadScript(chunks.map((f) => `/assets/${f}`))
-    for (const f of tx) {
+  const addr = ['address.html', 'en/address.html'].filter((f) => existsSync(join(dir, f)))
+  const assetsDir = join(dir, 'assets')
+  const needClient = tx.length > 0 || (addr.length > 0 && existsSync(assetsDir))
+  const clientFiles = needClient
+    ? readdirSync(assetsDir)
+        .filter((f) => /^client-.+\.js$/.test(f))
+        .map((f) => `/assets/${f}`)
+    : []
+  if (tx.length > 0 && clientFiles.length !== 1)
+    throw new Error(`expected one client chunk in assets, found ${String(clientFiles.length)}`)
+  const preconnect = `<link rel="preconnect" href="${api}" crossorigin>`
+  const injectHead = (files: string[], snippet: string) => {
+    for (const f of files) {
       const html = readFileSync(join(dir, f), 'utf8')
       if (!html.includes('</head>')) throw new Error(`${f} has no </head>`)
-      writeFileSync(join(dir, f), html.replace('</head>', `${script}</head>`))
+      writeFileSync(join(dir, f), html.replace('</head>', `${snippet}</head>`))
     }
   }
+  if (tx.length > 0) injectHead(tx, `${preconnect}${preloadScript(clientFiles, 64)}`)
+  if (addr.length > 0)
+    injectHead(addr, clientFiles.length === 1 ? `${preconnect}${preloadScript(clientFiles, 40)}` : preconnect)
   // Staging only: a production build never carries the beacon, even if the token is set (ADR-0012, #254).
   const token = env.WEB_ENV === 'production' ? '' : analyticsToken(env)
   if (token)
