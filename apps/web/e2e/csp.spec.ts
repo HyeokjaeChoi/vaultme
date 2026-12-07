@@ -35,10 +35,10 @@ async function open(page: Page, url: string) {
   await page.waitForLoadState('networkidle')
 }
 
-/** auto -> light -> dark -> auto: each step sets `data-theme` and the colors that follow it. */
+/** auto -> override -> auto: each step sets `data-theme` and the colors that follow it. */
 async function toggleTheme(page: Page) {
   const toggle = page.getByRole('button', { name: /화면 테마|Color theme/ })
-  for (let i = 0; i < 3; i++) await toggle.click()
+  for (let i = 0; i < 2; i++) await toggle.click()
   await settled(page)
 }
 

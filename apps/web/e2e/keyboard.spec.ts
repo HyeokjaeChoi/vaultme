@@ -55,9 +55,9 @@ test('address, viewer, a row, the transaction and back, with the keyboard only',
 
   await tabTo(page, 'the theme toggle', 'button[aria-label*="화면 테마"]')
   await page.keyboard.press('Space')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.keyboard.press('Enter')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/)
 
   expect(ringless, 'focused controls with no visible focus ring').toEqual([])
 })
