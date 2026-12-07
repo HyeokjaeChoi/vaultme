@@ -119,7 +119,7 @@ const flows: Flow[] = [
       await page.getByRole('button', { name: '더 보기' }).click()
       await expect(page.locator(cards)).toHaveCount(14, { timeout: 30_000 })
       await page.getByRole('button', { name: /화면 테마/ }).click()
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
       await page.locator(`${cards} a`).first().click() // a row opens /tx: a route change inside the interaction
       await expect(page.getByRole('heading', { name: '거래 상세' })).toBeVisible({ timeout: 30_000 })
     },
