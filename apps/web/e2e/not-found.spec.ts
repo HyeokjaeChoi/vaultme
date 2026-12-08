@@ -80,14 +80,12 @@ for (const p of pages) {
 }
 
 test.describe('theme toggle', () => {
-  test('cycles auto, light, dark, auto and keeps the choice on reload', async ({ page }) => {
+  test('toggles opposite of system theme and keeps the choice on reload', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/x')
     const html = page.locator('html')
     const toggle = page.getByRole('button', { name: /화면 테마/ })
     await expect(toggle).toHaveAccessibleName('화면 테마: 자동')
-    await toggle.click()
-    await expect(html).toHaveAttribute('data-theme', 'light')
     await toggle.click()
     await expect(html).toHaveAttribute('data-theme', 'dark')
     await expect(toggle).toHaveAccessibleName('화면 테마: 어둡게')
@@ -96,6 +94,7 @@ test.describe('theme toggle', () => {
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 22, 29)')
     await page.getByRole('button', { name: /화면 테마/ }).click()
     await expect(html).not.toHaveAttribute('data-theme', /.+/)
+    await expect(page.getByRole('button', { name: /화면 테마/ })).toHaveAccessibleName('화면 테마: 자동')
   })
 
   test('applies the stored theme before first paint', async ({ page }) => {

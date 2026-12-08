@@ -1,4 +1,4 @@
-// Figma: Web/Icon button 756:94 (theme toggle: auto -> light -> dark; the Figma glyph is a hand-drawn half circle, audit P3-11 swaps it for Solar sun/moon)
+// Figma: Web/Icon button 756:94 (theme toggle: 2-state opposite of rendered scheme, returning to auto; the Figma glyph is a hand-drawn half circle, audit P3-11 swaps it for Solar sun/moon)
 import { type WebMessages } from '@vaultme/i18n/web'
 import { pressTransition } from './ButtonLink'
 

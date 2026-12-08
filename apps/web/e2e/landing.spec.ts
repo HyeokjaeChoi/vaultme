@@ -156,8 +156,7 @@ test('the hero image follows the chosen theme (dark source on a light system)', 
   await page.goto('/')
   const src = () => page.locator('main img').evaluate((e: HTMLImageElement) => e.currentSrc)
   expect(await src()).toMatch(/light/)
-  await page.getByRole('button', { name: /화면 테마/ }).click() // auto -> light
-  await page.getByRole('button', { name: /화면 테마/ }).click() // light -> dark
+  await page.getByRole('button', { name: /화면 테마/ }).click() // auto (light) -> dark
   await expect.poll(src).toMatch(/dark/)
 })
 

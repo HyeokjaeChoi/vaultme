@@ -122,7 +122,7 @@ describe('finalize', () => {
     finalize(dir, { WEB_ANALYTICS_TOKEN: token })
     for (const f of ['404.html', 'en/404.html'])
       expect(readFileSync(join(dir, f), 'utf8')).toContain(
-        `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}"}'></script></head>`,
+        `<script defer fetchpriority="low" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}"}'></script></head>`,
       )
     const plain = build()
     finalize(plain, {})
@@ -168,15 +168,36 @@ describe('tx preload', () => {
   }
   const HASH = '0x' + 'ab'.repeat(32)
 
-  it('adds a script to both /tx pages that preloads the client chunk only for a valid hash, and hashes it for the CSP', () => {
+  it('adds a script to both /tx pages that preloads the client chunk only for a valid hash, preconnects the API, and hashes it for the CSP', () => {
     const dir = withTx(['client-ABC123.js', 'tx-X.js'])
     finalize(dir, {})
     for (const f of ['tx.html', 'en/tx.html']) {
       const html = readFileSync(join(dir, f), 'utf8')
+      expect(html).toContain(
+        '<link rel="preconnect" href="https://vaultme-api-staging.gurwo1007.workers.dev" crossorigin>',
+      )
       expect(html).toContain(preloadScript(['/assets/client-ABC123.js']))
       expect(html).not.toContain('tx-X.js')
     }
     expect(readFileSync(join(dir, '_headers'), 'utf8')).toContain("'sha256-")
+  })
+  it('adds the client chunk preload (40-hex address) and API preconnect to both /address pages when assets exist', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'web-'))
+    for (const p of ['404', 'en/404', 'address', 'en/address']) {
+      mkdirSync(join(dir, p), { recursive: true })
+      writeFileSync(join(dir, p, 'index.html'), '<html><head></head><main>x</main></html>')
+    }
+    mkdirSync(join(dir, 'assets'))
+    writeFileSync(join(dir, 'assets', 'client-ABC123.js'), '')
+    writeFileSync(join(dir, '_headers'), TEMPLATE)
+    finalize(dir, {})
+    for (const f of ['address.html', 'en/address.html']) {
+      const html = readFileSync(join(dir, f), 'utf8')
+      expect(html).toContain(
+        '<link rel="preconnect" href="https://vaultme-api-staging.gurwo1007.workers.dev" crossorigin>',
+      )
+      expect(html).toContain(preloadScript(['/assets/client-ABC123.js'], 40))
+    }
   })
   it('the script preloads for a valid 32-byte hash and does nothing for anything else', () => {
     const run = (hash: string) => {
