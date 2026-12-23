@@ -203,7 +203,7 @@ importers:
     dependencies:
       '@hono/zod-openapi':
         specifier: ^1.6.0
-        version: 1.6.3(hono@4.13.16)(zod@4.6.7)
+        version: 1.6.3(hono@4.13.26)(zod@4.6.7)
       '@sentry/cloudflare':
         specifier: 11.9.0
         version: 11.9.0(@cloudflare/workers-types@5.20261101.1)(vite@8.3.5)(wrangler@4.156.0)
@@ -215,7 +215,7 @@ importers:
         version: 0.45.4(@cloudflare/workers-types@5.20261101.1)(@opentelemetry/api@1.10.0)
       hono:
         specifier: ^4.13.0
-        version: 4.13.16
+        version: 4.13.26
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -6102,8 +6102,8 @@ packages:
   hermes-parser@0.36.1:
     resolution: {integrity: sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==}
 
-  hono@4.13.16:
-    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -10728,17 +10728,17 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@hono/zod-openapi@1.6.3(hono@4.13.16)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.3(hono@4.13.26)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.16)(zod@4.6.7)
-      hono: 4.13.16
+      '@hono/zod-validator': 0.9.1(hono@4.13.26)(zod@4.6.7)
+      hono: 4.13.26
       openapi3-ts: 4.6.1
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@4.13.16)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@4.13.26)(zod@4.6.7)':
     dependencies:
-      hono: 4.13.16
+      hono: 4.13.26
       zod: 4.6.7
 
   '@hookform/resolvers@6.0.2(@sinclair/typebox@0.27.12)(ajv@8.20.0)(react-hook-form@7.91.0)(valibot@1.5.0)(zod@4.6.7)':
@@ -14523,7 +14523,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.36.1
 
-  hono@4.13.16: {}
+  hono@4.13.26: {}
 
   hookified@1.15.1: {}
 
