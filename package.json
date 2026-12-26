@@ -15,11 +15,11 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "eslint": "10.14.0",
-    "knip": "6.44.1",
-    "lint-staged": "17.6.0",
-    "prettier": "3.9.10",
-    "tsx": "4.23.15",
+    "eslint": "10.17.0",
+    "knip": "6.57.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
     "turbo": "^2.11.7",
     "typescript": "^6.0.3"
   }
